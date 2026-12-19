@@ -81,7 +81,7 @@ export function WinnersLog({
         <div className="py-8 text-center">
           <p className="text-sm font-medium text-slate-700">No winners drawn yet</p>
           <p className="mt-1 text-xs text-slate-500">
-            Completed 6-second draws appear here with group labels, prizes, and timestamps.
+            Completed 3-second draws appear here with group labels, prizes, and timestamps.
           </p>
         </div>
       ) : (

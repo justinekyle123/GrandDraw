@@ -593,7 +593,7 @@ export function RaffleBox3D({
         glowMat,
         texture: null,
         currentPos: new THREE.Vector3(0, 1.4, 0),
-        currentScale: 0.36,
+        currentScale: 0.5,
       };
     };
 
@@ -633,7 +633,7 @@ export function RaffleBox3D({
         slot.faceMat.map = slot.texture;
         slot.faceMat.needsUpdate = true;
         slot.currentPos.set(activeList.length > 1 ? (i === 0 ? -0.35 : 0.35) : 0, 1.4, 0);
-        slot.currentScale = 0.32;
+        slot.currentScale = 0.45;
         slot.mesh.position.copy(slot.currentPos);
         slot.mesh.scale.setScalar(slot.currentScale);
         slot.mesh.rotation.set(0, 0, 0);
@@ -764,7 +764,7 @@ export function RaffleBox3D({
 
       // Update tickets inside the box
       if (currentPhase === 'COUNTDOWN') {
-        const leftRatio = Math.max(0.25, remainingMsRef.current / 6000);
+        const leftRatio = Math.max(0.25, remainingMsRef.current / 3000);
         const energy = 0.85 + 0.55 * leftRatio;
 
         for (const body of ticketBodies) {
@@ -850,7 +850,7 @@ export function RaffleBox3D({
         const isPortraitStack = isDual && camera.aspect < 1.02;
 
         // Compute distance & scale so single or dual tickets fit crisply with breathing room
-        const dist = isDual ? 3.55 : 2.95;
+        const dist = isDual ? 3.0 : 2.25;
         let targetScale: number;
         if (!isDual) {
           targetScale = camera.aspect < 1.48 ? Math.max(0.55, camera.aspect / 1.48) : 1.0;
@@ -858,8 +858,8 @@ export function RaffleBox3D({
           targetScale = Math.min(0.68, Math.max(0.46, camera.aspect * 0.72));
         } else {
           // Side-by-side layout: two 2.6-wide tickets + gap
-          const maxFitScale = (camera.aspect * 2.15) / 5.75;
-          targetScale = Math.min(0.76, Math.max(0.44, maxFitScale));
+          const maxFitScale = (camera.aspect * 1.95) / 5.75;
+          targetScale = Math.min(0.78, Math.max(0.46, maxFitScale));
         }
 
         const halfWidth = 1.3 * targetScale;

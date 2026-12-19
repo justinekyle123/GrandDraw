@@ -60,7 +60,7 @@ class SoundEngine {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
-    // Subtle rising pitch as the 6-second reel slows down toward reveal
+    // Subtle rising pitch as the 3-second reel slows down toward reveal
     const baseFreq = 380 + Math.min(1, Math.max(0, progress)) * 340;
     osc.type = 'sine';
     osc.frequency.setValueAtTime(baseFreq, now);

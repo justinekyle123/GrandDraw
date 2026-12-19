@@ -1,6 +1,6 @@
 {
   "name": "GrandDraw",
-  "description": "Event raffle studio for managing participant lists via manual entry or CSV import, running 6-second animated countdown draws with sound effects, and revealing winners with confetti.",
+  "description": "Event raffle studio for managing participant lists via manual entry or CSV import, running 3-second animated countdown draws with sound effects, and revealing winners with confetti.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

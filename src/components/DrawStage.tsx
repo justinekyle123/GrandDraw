@@ -19,7 +19,7 @@ import {soundEngine} from '../utils/sound';
 import {ConfettiCanvas} from './ConfettiCanvas';
 import {RaffleBox3D} from './RaffleBox3D';
 
-const DRAW_DURATION_MS = 6000;
+const DRAW_DURATION_MS = 3000;
 
 interface DrawStageProps {
   eligibleParticipants: Participant[];
@@ -200,7 +200,7 @@ export function DrawStage({
     setRemainingMs(DRAW_DURATION_MS);
     setPhase('COUNTDOWN');
 
-    let lastWholeSecond = 6;
+    let lastWholeSecond = Math.ceil(DRAW_DURATION_MS / 1000);
     let lastRustleTime = performance.now();
     const startTime = performance.now();
 
@@ -540,7 +540,7 @@ export function DrawStage({
           Drag to orbit · Scroll to zoom · F fullscreen · N next draw
         </div>
 
-        {/* Live 6.0s Countdown Readout (Top-Right Corner, non-occluding) */}
+        {/* Live 3.0s Countdown Readout (Top-Right Corner, non-occluding) */}
         {phase === 'COUNTDOWN' && (
           <div className="pointer-events-none absolute right-4 top-3 z-10 rounded-lg border border-slate-200 bg-white/95 px-3.5 py-2 text-right shadow-xs">
             <div className="text-[11px] font-medium text-slate-500">
@@ -578,9 +578,9 @@ export function DrawStage({
               <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
                 {isDualMode
                   ? dualMissingGroup ||
-                    'Both winning tickets rise out side-by-side after the 6.0s countdown.'
+                    'Both winning tickets rise out side-by-side after the 3.0s countdown.'
                   : eligibleParticipants.length > 0
-                    ? 'Tickets swirl inside the 3D box for 6.0s before the winning ticket rises out.'
+                    ? 'Tickets swirl inside the 3D box for 3.0s before the winning ticket rises out.'
                     : 'Add participants manually or import a CSV file to fill the box.'}
               </p>
             </div>
@@ -605,7 +605,7 @@ export function DrawStage({
               >
                 <Play className="h-4 w-4 fill-current" />
                 <span>
-                  {isDualMode ? 'Draw 2 Winners (6s)' : 'Start 6-Second Draw'}
+                  {isDualMode ? 'Draw 2 Winners (3s)' : 'Start 3-Second Draw'}
                 </span>
               </button>
             </div>
@@ -630,8 +630,8 @@ export function DrawStage({
               </button>
             </div>
 
-            <div className="grid grid-cols-6 gap-1.5">
-              {[6, 5, 4, 3, 2, 1].map((sec) => {
+            <div className="grid grid-cols-3 gap-1.5">
+              {[3, 2, 1].map((sec) => {
                 const isActive = wholeSecondsLeft === sec;
                 const isPassed = wholeSecondsLeft < sec;
                 return (
