@@ -438,6 +438,7 @@ export default function App() {
               onDrawRunningChange={setIsDrawRunning}
               latestWinner={winners[0] ?? null}
               onOpenParticipantsTab={() => scrollToSection(participantsSectionRef)}
+              confettiBurstKey={confettiBurstKey}
             />
           </div>
         ) : (
@@ -467,6 +468,7 @@ export default function App() {
                   onDrawRunningChange={setIsDrawRunning}
                   latestWinner={winners[0] ?? null}
                   onOpenParticipantsTab={() => scrollToSection(participantsSectionRef)}
+                  confettiBurstKey={confettiBurstKey}
                 />
               </div>
 

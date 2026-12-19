@@ -1,6 +1,8 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
+  Maximize,
   Maximize2,
+  Minimize,
   Minimize2,
   Play,
   RotateCcw,
@@ -14,6 +16,7 @@ import {
 import type {DrawPhase, Participant, RaffleGroup, WinnerRecord} from '../types/raffle';
 import {pickCryptoRandomIndex} from '../utils/csv';
 import {soundEngine} from '../utils/sound';
+import {ConfettiCanvas} from './ConfettiCanvas';
 import {RaffleBox3D} from './RaffleBox3D';
 
 const DRAW_DURATION_MS = 6000;
@@ -38,6 +41,7 @@ interface DrawStageProps {
   onDrawRunningChange?: (running: boolean) => void;
   latestWinner: WinnerRecord | null;
   onOpenParticipantsTab?: () => void;
+  confettiBurstKey?: number;
 }
 
 export function DrawStage({
@@ -60,6 +64,7 @@ export function DrawStage({
   onDrawRunningChange,
   latestWinner,
   onOpenParticipantsTab,
+  confettiBurstKey = 0,
 }: DrawStageProps) {
   const [phase, setPhase] = useState<DrawPhase>('IDLE');
   const [remainingMs, setRemainingMs] = useState<number>(DRAW_DURATION_MS);
@@ -69,6 +74,30 @@ export function DrawStage({
   const poolSizeRef = useRef<number>(0);
   const prizeSnapshotRef = useRef<string>('');
   const isDualRunRef = useRef<boolean>(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      setIsFullscreen(document.fullscreenElement === sectionRef.current);
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, []);
+
+  const toggleFullscreen = useCallback(async () => {
+    const el = sectionRef.current;
+    if (!el) return;
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await el.requestFullscreen();
+      }
+    } catch {
+      // Fullscreen can be blocked by the browser; ignore cleanly.
+    }
+  }, []);
 
   const stopTimer = useCallback(() => {
     if (rafRef.current !== null) {
@@ -238,6 +267,35 @@ export function DrawStage({
     setRevealedRecords([]);
   }, [stopTimer]);
 
+  // Keyboard shortcuts: F toggles fullscreen (like YouTube), N starts the next draw.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const key = e.key.toLowerCase();
+      if (key === 'f') {
+        e.preventDefault();
+        void toggleFullscreen();
+      } else if (key === 'n') {
+        e.preventDefault();
+        if (phase === 'REVEALED' || phase === 'IDLE') {
+          startDraw();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [phase, startDraw, toggleFullscreen]);
+
   const secondsDisplay = (remainingMs / 1000).toFixed(1);
   const wholeSecondsLeft = Math.max(0, Math.ceil(remainingMs / 1000));
   const progressPercent =
@@ -278,11 +336,18 @@ export function DrawStage({
 
   return (
     <section
+      ref={sectionRef}
       aria-label="3D Live Draw Stage"
-      className={`flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white ${
-        isPresenterMode ? 'min-h-[calc(100vh-5.5rem)]' : 'h-full min-h-[620px]'
+      className={`flex flex-col overflow-hidden bg-white ${
+        isFullscreen
+          ? 'h-screen w-screen rounded-none border-0'
+          : isPresenterMode
+            ? 'rounded-xl border border-slate-200 min-h-[calc(100vh-5.5rem)]'
+            : 'rounded-xl border border-slate-200 h-full min-h-[620px]'
       }`}
     >
+      {isFullscreen && <ConfettiCanvas burstKey={confettiBurstKey} />}
+
       {/* Top Stage Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
         <div className="min-w-0 flex-1">
@@ -317,8 +382,24 @@ export function DrawStage({
 
           <button
             type="button"
+            onClick={() => void toggleFullscreen()}
+            aria-label={isFullscreen ? 'Exit fullscreen (F)' : 'Enter fullscreen (F)'}
+            title={isFullscreen ? 'Exit fullscreen (F)' : 'Fullscreen (F)'}
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+          >
+            {isFullscreen ? (
+              <Minimize className="h-4 w-4 text-slate-600" />
+            ) : (
+              <Maximize className="h-4 w-4 text-slate-600" />
+            )}
+            <span>{isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={onTogglePresenterMode}
             aria-label={isPresenterMode ? 'Exit stage view' : 'Expand stage view'}
+            title={isPresenterMode ? 'Exit stage view' : 'Stage View'}
             className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
           >
             {isPresenterMode ? (
@@ -452,7 +533,7 @@ export function DrawStage({
 
         {/* Subtle Top-Left 3D Interaction Hint */}
         <div className="pointer-events-none absolute left-4 top-3 z-10 text-[11px] font-medium text-slate-500">
-          Drag to orbit · Scroll to zoom
+          Drag to orbit · Scroll to zoom · F fullscreen · N next draw
         </div>
 
         {/* Live 6.0s Countdown Readout (Top-Right Corner, non-occluding) */}
@@ -515,6 +596,7 @@ export function DrawStage({
                 type="button"
                 onClick={startDraw}
                 disabled={!canDraw}
+                title="Start draw (N)"
                 className="inline-flex h-11 items-center gap-2 rounded-lg bg-rose-600 px-6 text-sm font-semibold text-white transition-all hover:bg-rose-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2"
               >
                 <Play className="h-4 w-4 fill-current" />
@@ -642,6 +724,7 @@ export function DrawStage({
                 type="button"
                 onClick={startDraw}
                 disabled={!canDraw}
+                title="Draw next (N)"
                 className="inline-flex h-10 items-center gap-2 rounded-lg bg-rose-600 px-5 text-xs font-semibold text-white transition-all hover:bg-rose-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 whitespace-nowrap shrink-0"
               >
                 <Play className="h-3.5 w-3.5 fill-current" />
