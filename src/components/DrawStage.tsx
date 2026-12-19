@@ -348,6 +348,8 @@ export function DrawStage({
     >
       {isFullscreen && <ConfettiCanvas burstKey={confettiBurstKey} />}
 
+      {!isFullscreen && (
+        <>
       {/* Top Stage Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
         <div className="min-w-0 flex-1">
@@ -520,6 +522,8 @@ export function DrawStage({
           </div>
         )}
       </div>
+        </>
+      )}
 
       {/* Unobstructed 3D Raffle Box Viewport */}
       <div className="relative flex-1 min-h-[380px] bg-[#F1F3F6]">
